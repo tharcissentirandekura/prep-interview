@@ -1,141 +1,216 @@
-README: Sliding Window Pattern (Learning Notes)
+# Sliding Window Pattern - Learning Notes
 
-1. Motivation
-- Avoid recomputing work on every contiguous slice.
-- Turn O(n * k) brute force into O(n).
-- Works on arrays, strings, streams when question involves contiguous segment + extremum/constraint.
+A comprehensive guide to mastering the sliding window technique for solving array and string problems efficiently.
 
-2. Core Idea
-Window = contiguous interval [L, R].
-Move edges instead of recalculating entire slice.
-Maintain incremental state (sum, counts, frequency map, set, last indices, etc.).
+## 🎯 Motivation
 
-3. Two Flavors
-A. Fixed-size (width = k): Grow first k, then slide by removing left, adding right.
-B. Variable-size: Expand right; shrink left while constraint violated; answer uses valid window after shrink.
+- **Avoid recomputing work** on every contiguous slice
+- Transform **O(n × k)** brute force solutions into **O(n)**
+- Perfect for arrays, strings, and streams involving contiguous segments with constraints or extremum conditions
 
-4. Fixed-Size Template (Pseudo)
-window_state = empty
-best = init
-for r in indices:
-    add element[r] to window_state
-    if r >= k:
-        remove element[r - k] from window_state
-    update best from window_state
+## 💡 Core Concept
 
-5. Variable-Size Template (Pseudo)
-l = 0
-window_state = empty
-best = init
-for r in indices:
-    add element[r] to window_state
-    while constraint violated by window_state:
-        remove element[l] from window_state
-        l += 1
-    update best using current window [l, r]
+A **window** represents a contiguous interval `[L, R]`. Instead of recalculating the entire slice:
+- Move window edges incrementally
+- Maintain state (sum, counts, frequency maps, sets, indices, etc.)
 
-6. Recognizing Which Template
-- Fixed size explicitly given (e.g., "every subarray of length k").
-- Variable size when asked for min/max length meeting a condition, or longest substring with property.
+## 🔧 Two Main Approaches
 
-7. Common Problem Patterns
-- Max / average sum of size k (fixed).
-- Minimum length subarray with sum >= target (variable, shrink on sum >= target).
-- Longest substring without repeating chars (variable, shrink/advance left past duplicate).
-- Longest substring with at most K distinct (variable, track distinct count).
-- Count subarrays with at most / exactly K distinct.
-- Anagram / permutation inclusion (fixed or variable with frequency match).
-- Number of subarrays with sum property (sometimes prefix sums instead).
+### A. Fixed-Size Windows (width = k)
+1. Grow window to size k
+2. Slide by removing left element and adding right element
 
-8. State Choices
-- Sums: running_sum.
-- Distinct counts: hashmap freq + size.
-- Duplicates in string: last_index map OR freq + while freq[ch] > 1.
-- Anagram check: freq_window vs freq_target (track matches count).
+### B. Variable-Size Windows
+1. Expand right boundary
+2. Shrink left boundary while constraint is violated
+3. Record answer after achieving valid window state
 
-9. At Most K Distinct (Counting Subarrays) (Pseudo)
-freq = {}
-l = 0
-ans = 0
-for r in indices:
-    freq[x_r]++
-    while size(freq) > K:
-        freq[x_l]--
-        if freq[x_l] == 0: delete
-        l++
-    ans += (r - l + 1)   # all windows ending at r that are valid
-return ans
+## 📋 Templates
 
-10. Exactly K Distinct Trick
-exactlyK(nums, K) = atMost(nums, K) - atMost(nums, K - 1)
+### Fixed-Size Template
+```
+ALGORITHM FixedWindow(array, k):
+    window_state ← initialize_state()
+    best ← initial_value
+    
+    FOR r FROM 0 TO length(array) - 1:
+        // Add right element
+        add_to_window(array[r], window_state)
+        
+        // Remove left element when window exceeds size k
+        IF r >= k THEN:
+            remove_from_window(array[r - k], window_state)
+        
+        // Update result
+        best ← update_best(best, window_state)
+    
+    RETURN best
+```
 
-11. Longest Substring Without Repeating (Last Index Trick) (Pseudo)
-last = {}
-l = 0
-best = 0
-for r, ch in enumerate(s):
-    if ch in last AND last[ch] >= l:
-        l = last[ch] + 1
-    last[ch] = r
-    best = max(best, r - l + 1)
-return best
+### Variable-Size Template
+```
+ALGORITHM VariableWindow(array):
+    l ← 0
+    window_state ← initialize_state()
+    best ← initial_value
+    
+    FOR r FROM 0 TO length(array) - 1:
+        // Expand window
+        add_to_window(array[r], window_state)
+        
+        // Shrink window while constraint violated
+        WHILE is_constraint_violated(window_state):
+            remove_from_window(array[l], window_state)
+            l ← l + 1
+        
+        // Update result with valid window [l, r]
+        best ← update_best(best, l, r, window_state)
+    
+    RETURN best
+```
 
-12. Minimum Length Subarray With Sum >= Target (Pseudo)
-l = 0
-total = 0
-best = INF
-for r in indices:
-    total += nums[r]
-    while total >= target:
-        best = min(best, r - l + 1)
-        total -= nums[l]
-        l += 1
-return 0 if best == INF else best
+## 🎯 Pattern Recognition
 
-13. Mental Checklist
-1. Is requirement over contiguous segment? If no, abort sliding window.
-2. Fixed or variable?
-3. What invariant must hold after each iteration or shrink?
-4. What O(1) state updates are needed when adding/removing edges?
-5. When to record answer (before or after shrink loop)?
-6. Will each index enter/exit window at most once (=> O(n))?
+| Problem Type | Template | Key Indicator |
+|--------------|----------|---------------|
+| **Fixed Size** | Fixed-Size | Explicit size given (e.g., "subarray of length k") |
+| **Variable Size** | Variable-Size | Min/max length with condition, "longest substring with property" |
 
-14. Pitfalls
-- Forgetting shrink loop => constraint not enforced.
-- Updating answer before constraint satisfied.
-- Off-by-one removing the element that leaves window.
-- Not deleting zero-count entries (distinct count inflation).
-- Expensive operations inside while shrink loop.
+## 🔍 Common Problem Patterns
 
-15. Complexity
-- Fixed: O(n) time, O(1) or O(k) space.
-- Variable: O(n) time if each element added/removed once.
-- Watch for hidden O(n) ops inside loops (e.g., recalculating sum from scratch).
+- ✅ **Maximum/average sum of size k** (fixed)
+- ✅ **Minimum length subarray with sum ≥ target** (variable)
+- ✅ **Longest substring without repeating characters** (variable)
+- ✅ **Longest substring with at most K distinct characters** (variable)
+- ✅ **Count subarrays with exactly K distinct elements**
+- ✅ **Anagram/permutation matching** (fixed or variable)
+- ✅ **Subarrays with specific sum properties**
 
-16. Practice Set
-1. Max sum subarray of size k.
-2. Min length subarray sum >= target.
-3. Longest substring with at most K distinct.
-4. Longest substring without repeating.
-5. Count subarrays with exactly K distinct.
-6. Check if string contains permutation of pattern.
-7. Number of subarrays with K odd numbers.
+## 🗂️ State Management Strategies
 
-17. Condensed Skeletons
-Fixed:
-for r:
-    add(r)
-    if r >= k: remove(r-k)
-    record()
+| Use Case | State Structure |
+|----------|-----------------|
+| **Sums** | `running_sum` |
+| **Distinct counts** | `HashMap<element, frequency>` |
+| **Duplicates** | `last_index_map` or frequency counter |
+| **Anagram check** | Compare frequency maps |
 
-Variable:
-l = 0
-for r:
-    add(r)
-    while violates(): remove(l); l++
-    record()
+## 💫 Advanced Techniques
 
-18. Strategy Summary
-Translate problem text -> contiguous? -> choose template -> define state + violation condition -> implement add/remove -> place answer update after invariants hold.
+### At Most K Distinct (Counting Subarrays)
+```
+ALGORITHM AtMostKDistinct(nums, k):
+    freq ← empty HashMap
+    l ← 0
+    ans ← 0
+    
+    FOR r FROM 0 TO length(nums) - 1:
+        // Expand window
+        freq[nums[r]] ← freq[nums[r]] + 1
+        
+        // Shrink while too many distinct
+        WHILE size(freq) > k:
+            freq[nums[l]] ← freq[nums[l]] - 1
+            IF freq[nums[l]] = 0 THEN:
+                remove nums[l] from freq
+            l ← l + 1
+        
+        // All subarrays ending at r are valid
+        ans ← ans + (r - l + 1)
+    
+    RETURN ans
+```
 
-End.
+### Exactly K Distinct Trick
+```
+ALGORITHM ExactlyKDistinct(nums, k):
+    RETURN AtMostKDistinct(nums, k) - AtMostKDistinct(nums, k - 1)
+```
+
+### Longest Substring Without Repeating (Optimized)
+```
+ALGORITHM LongestUniqueSubstring(s):
+    last_seen ← empty HashMap
+    l ← 0
+    max_len ← 0
+    
+    FOR r FROM 0 TO length(s) - 1:
+        char ← s[r]
+        IF char IN last_seen AND last_seen[char] >= l THEN:
+            l ← last_seen[char] + 1
+        
+        last_seen[char] ← r
+        max_len ← max(max_len, r - l + 1)
+    
+    RETURN max_len
+```
+
+## ✅ Mental Checklist
+
+1. **Contiguous requirement?** If no, sliding window won't work
+2. **Fixed or variable size?** Choose appropriate template
+3. **What invariant must hold?** Define constraint clearly
+4. **O(1) state updates?** Ensure add/remove operations are efficient
+5. **When to record answer?** Before or after constraint satisfaction
+6. **Linear complexity?** Each element should enter/exit window at most once
+
+## ⚠️ Common Pitfalls
+
+- 🚫 Forgetting shrink loop → constraint not enforced
+- 🚫 Recording answer before constraint is satisfied
+- 🚫 Off-by-one errors in element removal
+- 🚫 Not cleaning up zero-count entries (inflates distinct counts)
+- 🚫 Expensive operations inside shrink loops
+
+## 📊 Complexity Analysis
+
+| Template | Time | Space |
+|----------|------|-------|
+| **Fixed-Size** | O(n) | O(1) or O(k) |
+| **Variable-Size** | O(n)* | Problem dependent |
+
+*Each element added/removed at most once
+
+## 🏋️ Practice Problems
+
+1. **Maximum Sum Subarray of Size K**
+2. **Minimum Window Substring**
+3. **Longest Substring with At Most K Distinct Characters**
+4. **Longest Substring Without Repeating Characters**
+5. **Subarrays with K Different Integers**
+6. **Permutation in String**
+7. **Count Number of Nice Subarrays**
+
+## 🎯 Quick Reference
+
+### Fixed-Size Skeleton
+```
+FOR r FROM 0 TO length(array) - 1:
+    add_element(array[r])
+    IF r >= k THEN:
+        remove_element(array[r - k])
+    record_answer()
+```
+
+### Variable-Size Skeleton
+```
+l ← 0
+FOR r FROM 0 TO length(array) - 1:
+    add_element(array[r])
+    WHILE violates_constraint():
+        remove_element(array[l])
+        l ← l + 1
+    record_answer()
+```
+
+## 🚀 Problem-Solving Strategy
+
+1. **Identify**: Is this about contiguous segments?
+2. **Classify**: Fixed or variable window size?
+3. **Design**: Choose template and define state
+4. **Implement**: Add/remove operations and constraint checking
+5. **Optimize**: Ensure answer updates happen at the right time
+
+---
+
+*Master the sliding window pattern to efficiently solve a wide range of array and string problems!*
