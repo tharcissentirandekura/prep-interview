@@ -2,7 +2,7 @@ def minDifferenceLoads(loads):
     # we have N processes
     #  we have 2 servers
     # assign each process to of of the 2 servers
-    #  we want abs if dufference to be as small as possible
+    #  we want abs if difference to be as small as possible
 
 
     # Partition problem

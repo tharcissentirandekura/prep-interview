@@ -1,3 +1,6 @@
+from typing import List
+
+
 class ListNode:
     def __init__(self,value):
         self.value = value
@@ -32,14 +35,34 @@ class SinglyLinkedList:
             head2 = head2.next
 
         print(head2)
+    def modifiedList(self,nums:List,head:ListNode):
+        nums = set(nums)
+        if not nums or not head:
+            return head
+        if head and head.val in nums:
+            nums.remove(head.val)
+            head = head.next
+        curr = head
+        while curr:
+            if curr.val in nums:
+                nums.remove(curr.val)
+                
 
+    def getUniqueValues(self,nums:List,head:ListNode):
+        if not head:
+            return []
+        if head.value not in nums:
+            nums.append(head.value)
+            self.getUniqueValues(nums,head.next)
+        return nums 
 
-
- 
+    
+       
 head = ListNode(None)
 Linkedlist = SinglyLinkedList()
 values = [4,5,6,7,2]
 for num in values:
     Linkedlist.add(num,head)
 Linkedlist.printNodes(head)
-Linkedlist.remove(head)
+nums = Linkedlist.getUniqueValues([],head.next)
+print(nums)

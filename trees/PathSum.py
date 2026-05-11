@@ -412,6 +412,6 @@ sol = Solution()
 print(f"Orinal: {sol.printTree(head)}")
 # inverted = sol.invertTree(head)
 # print(f"Inverted tree: {sol.printTree(inverted)}")
-flat = sol.flattenToLinkedlist(head)
+# flat = sol.flattenToLinkedlist(head)
 
-print(f"Flatten:{sol.printTree(flat)}")
+# print(f"Flatten:{sol.printTree(flat)}")
